@@ -58,3 +58,6 @@ server.log
 .zscripts/
 scripts/
 agent-*.json
+
+# exception: env template is safe (names only)
+!.env.example
