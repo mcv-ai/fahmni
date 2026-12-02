@@ -64,3 +64,4 @@ agent-*.json
 !.env.example
 public/repo-source.zip
 tool-results/
+tests/
