@@ -68,7 +68,7 @@ curl -X POST http://localhost:3000/api/ai/summarize \
 # المتوقع: 200 مع JSON {output:{...}} — أو 429 عند بلوغ الحد
 ```
 
-وأيضًا: `GET /api/health` يعرض حالة مزوّد AI الحالي (gemini / غير مربوط).
+وأيضًا: `GET /api` يعرض حالة مزوّد AI الحالي (gemini / غير مربوط).
 
 ## 7) وضع المعاينة (داخل بيئة Z.ai فقط)
 

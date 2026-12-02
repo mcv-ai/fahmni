@@ -65,7 +65,7 @@ http://localhost:3000/auth/callback
 | # | الاختبار | النتيجة المتوقعة |
 |---|---|---|
 | 1 | فتح `/` | صفحة عربية RTL سليمة |
-| 2 | `GET /api/health` | `{"ok":true,"mode":"supabase","aiProvider":"gemini"}` |
+| 2 | `GET /api` | `{"ok":true,"mode":"supabase","aiProvider":"gemini"}` |
 | 3 | تسجيل حساب جديد | وصول بريد التأكيد (إن كان مفعّلًا) |
 | 4 | فتح رابط التأكيد | دخول إلى `/dashboard` ثم الترحيب |
 | 5 | إضافة درس وحفظه | ظهوره في القائمة |
