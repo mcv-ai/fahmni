@@ -31,7 +31,7 @@ export function isDemoMode(): boolean {
 }
 
 /** نموذج Gemini الافتراضي — مستقر ومتوثق في الوثائق الرسمية، قابل للتغيير عبر GEMINI_MODEL */
-export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.6-flash";
+export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
 
 /** حدود استخدام AI لكل مستخدم */
 export const AI_LIMITS = {

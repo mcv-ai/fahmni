@@ -13,6 +13,16 @@ export async function proxy(request: NextRequest) {
   const isDashboard = pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
 
   if (isSupabaseConfigured()) {
+    // رابط استعادة كلمة المرور الساقط على جذر الموقع (?code=) —
+    // عندما لا تكون قائمة التوجيهات المسموحة مضبوطة في Supabase
+    // يُوجَّه الرابط إلى site_url مباشرة، فنجمع الكود هنا ونمرره لمسار الرد.
+    const code = request.nextUrl.searchParams.get("code");
+    if (code && pathname !== "/auth/callback") {
+      const url = request.nextUrl.clone();
+      url.pathname = "/auth/callback";
+      url.search = `?code=${encodeURIComponent(code)}&next=/reset-password`;
+      return NextResponse.redirect(url);
+    }
     return updateSupabaseSession(request);
   }
 

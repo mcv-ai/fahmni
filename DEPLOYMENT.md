@@ -39,7 +39,7 @@ git push -u origin main
 | `NEXT_PUBLIC_SUPABASE_URL` | Production + Preview | عام |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Production + Preview | عام |
 | `GEMINI_API_KEY` | Production (+ Preview اختياري) | سري — لا يظهر في الكود |
-| `GEMINI_MODEL` | اختياري | `gemini-3.6-flash` افتراضيًا |
+| `GEMINI_MODEL` | اختياري | `gemini-3.8-flash` افتراضيًا |
 | `AI_DAILY_LIMIT` | اختياري | `10` افتراضيًا |
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | اختياري | بريد صفحة التواصل |
 | `TRIVIA_SECRET` | اختياري | سير عشوائي طويل لتوقيع جلسات الثقافة العامة |
