@@ -8,6 +8,19 @@
 
 ---
 
+## 🚀 الرابط الحي (الإنتاج)
+
+| | |
+|---|---|
+| **الموقع** | https://fahmni-mcv-ai.vercel.app |
+| **المستودع** | https://github.com/mcv-ai/fahmni |
+| **النشر** | Vercel (فريق `mcv-ai`) — نشر تلقائي مع كل دفعة إلى `main` |
+| **قاعدة البيانات** | Supabase (مشروع `fmslfaapjtjgylrdxdtr`) |
+| **مزود AI** | Gemini من السيرفر فقط: `gemini-3.8-flash` → احتياط `gemini-3.5-flash-lite` → `gemini-4-hydrogen` |
+| **منطقة الدوال** | `fra1` (فرانكفورت — الأقرب لمصر، مدعومة من Gemini) |
+
+كل دفعة إلى `main` تبني وتُنشر تلقائيًا على الرابط أعلاه عبر تكامل GitHub ↔ Vercel.
+
 ## المزايا (كلها تعمل فعليًا)
 
 | الميزة | المسار | ملاحظات |
