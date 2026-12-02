@@ -1,0 +1,37 @@
+# =====================================================================
+# فهّمني AI — استعادة كامل المصدر إلى المستودع (تعمل مرة واحدة)
+# الباقة مضغوطة في Supabase Storage (bucket خاص repo-restore) بعنوان
+# موقّع مؤقت ينتهي بعد 4 ساعات — بعد الاستعادة يُحذف الكائن.
+# لا تُعاد التشغيل تلقائيًا: التزام الاستعادة لا يعدّل هذا الملف (paths).
+# =====================================================================
+name: restore-source
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/restore.yml']
+  workflow_dispatch:
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download bundle
+        env:
+          BUNDLE_URL: "https://fmslfaapjtjgylrdxdtr.supabase.co/storage/v1/object/sign/repo-restore/fahmni-ai.zip?token=eyJraWQiOiJiMTRjNDhiNS05MDIyLTQ0YWMtYTMwNi0yNTk5YmQ4Yjg3MDIiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJyZXBvLXJlc3RvcmUvZmFobW5pLWFpLnppcCIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTYyNDM0MzMsImV4cCI6MTc5NjI1NzgzM30.HnzLaKfJDyGYEyBiRsf7Xd93SRmF58KVskrZxn67JjRDMveisusoUXhngqIbDJT06FqwBLpzBoycKXCk3myZHQ"
+        run: |
+          curl -fL --retry 3 --retry-delay 3 --connect-timeout 15 "$BUNDLE_URL" -o /tmp/repo.zip
+          ls -la /tmp/repo.zip
+          unzip -t /tmp/repo.zip > /dev/null && echo "zip integrity OK"
+      - name: Unpack and commit
+        run: |
+          mkdir -p /tmp/src
+          unzip -q /tmp/repo.zip -d /tmp/src
+          rsync -a /tmp/src/ ./
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: استعادة كامل مصدر فهّمني AI v1.0.2 من باقة Supabase Storage" || echo "no changes"
+          git push
