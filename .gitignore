@@ -63,3 +63,4 @@ agent-*.json
 # exception: env template is safe (names only)
 !.env.example
 public/repo-source.zip
+tool-results/

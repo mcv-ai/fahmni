@@ -98,30 +98,51 @@ export async function fetchTriviaQuestions(
   if (opts.category) params.set("category", String(opts.category));
   if (opts.difficulty) params.set("difficulty", opts.difficulty);
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12_000);
   let json: { response_code: number; results: TriviaQuestionRaw[] };
-  try {
-    const res = await fetch(`${API_BASE}?${params.toString()}`, {
-      signal: controller.signal,
-      headers: { "User-Agent": "FahhemnyAI/1.0 (educational app)" },
-      cache: "no-store",
-    });
-    if (res.status === 429) {
-      throw new TriviaApiError(5, "الخدمة مشغولة الآن — انتظر ثوانٍ وأعد المحاولة.");
+  // حتى 3 محاولات للأخطاء الشبكية فقط (فشل TCP/انقطاع مؤقت) — لا نعيد محاولة 429 أو أخطاء HTTP
+  const MAX_ATTEMPTS = 3;
+  let lastNetworkError: unknown = null;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8_000);
+    try {
+      const res = await fetch(`${API_BASE}?${params.toString()}`, {
+        signal: controller.signal,
+        headers: { "User-Agent": "FahhemnyAI/1.0 (educational app)" },
+        cache: "no-store",
+      });
+      if (res.status === 429) {
+        throw new TriviaApiError(5, "الخدمة مشغولة الآن — انتظر ثوانٍ وأعد المحاولة.");
+      }
+      if (!res.ok) {
+        throw new TriviaApiError(2, "تعذّر الوصول لخدمة الأسئلة العامة الآن.");
+      }
+      json = (await res.json()) as { response_code: number; results: TriviaQuestionRaw[] };
+      break; // نجاح — اخرج من حلقة المحاولات
+    } catch (e) {
+      if (e instanceof TriviaApiError) throw e;
+      lastNetworkError = e;
+      if (attempt < MAX_ATTEMPTS) {
+        // مهلة قصيرة بين المحاولات لتفادي ضغط الخدمة
+        await new Promise((r) => setTimeout(r, 900));
+        continue;
+      }
+      if ((e as Error).name === "AbortError") {
+        throw new TriviaApiError(2, "انتهت مهلة الاتصال بخدمة الأسئلة العامة.");
+      }
+      throw new TriviaApiError(2, "خطأ في الشبكة — تأكد من الاتصال ثم أعد المحاولة.");
+    } finally {
+      clearTimeout(timeout);
     }
-    if (!res.ok) {
-      throw new TriviaApiError(2, "تعذّر الوصول لخدمة الأسئلة العامة الآن.");
-    }
-    json = (await res.json()) as { response_code: number; results: TriviaQuestionRaw[] };
-  } catch (e) {
-    if (e instanceof TriviaApiError) throw e;
-    if ((e as Error).name === "AbortError") {
-      throw new TriviaApiError(2, "انتهت مهلة الاتصال بخدمة الأسئلة العامة.");
-    }
-    throw new TriviaApiError(2, "خطأ في الشبكة — تأكد من الاتصال ثم أعد المحاولة.");
-  } finally {
-    clearTimeout(timeout);
+  }
+  if (!json) {
+    // نظريًا لا يصل هنا، لكن للحفاظ على أنواع TypeScript الدقيقة
+    throw new TriviaApiError(
+      2,
+      `خطأ في الشبكة — تأكد من الاتصال ثم أعد المحاولة. (${String(
+        (lastNetworkError as Error | null)?.message ?? "unknown",
+      ).slice(0, 60)})`,
+    );
   }
 
   switch (json.response_code) {
@@ -147,7 +168,7 @@ export async function fetchTriviaQuestions(
     const all = shuffle([correct, ...incorrect]);
     return {
       category: decodeHtmlEntities(decodeBase64(r.category)),
-      difficulty: r.difficulty,
+      difficulty: decodeBase64(r.difficulty),
       question,
       choices: all,
       correctIndex: all.indexOf(correct),
