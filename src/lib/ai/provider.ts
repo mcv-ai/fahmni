@@ -29,6 +29,34 @@ export function activeModelId(): string {
   return "zai-preview";
 }
 
+/**
+ * سلسلة الموديلات الاحتياطية (كلها متاحة بدون فوترة):
+ * 1. GEMINI_MODEL المُهيّأ (gemini-3.8-flash افتراضيًا) — الأفضل توازنًا.
+ * 2. gemini-3.5-flash-lite — خفيف وسريع، يعمل عند ضغط الطلب على الأساسي.
+ * 3. gemini-4-hydrogen — احتياط أخير عالي الجودة.
+ * عند 503 (ضغط طلب مؤقت) نُعيد المحاولة بعد تراجع قصير، ثم ننتقل للتالي.
+ */
+const GEMINI_FALLBACK_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-4-hydrogen",
+];
+
+function geminiModelChain(): string[] {
+  const chain = [GEMINI_MODEL, ...GEMINI_FALLBACK_MODELS];
+  return [...new Set(chain)];
+}
+
+function isTransientGeminiError(message: string): boolean {
+  // 503 UNAVAILABLE (ضغط طلب) | 429 (تجاوز معدل مؤقت) | مهلات الشبكة
+  return /UNAVAILABLE|high demand|overload|RESOURCE_EXHAUSTED|DEADLINE_EXCEEDED|fetch failed|ETIMEDOUT|ECONNRESET|503|429|timeout/i.test(
+    message,
+  );
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 /** إزالة أسوار كود JSON إن وُجدت ثم التحليل */
 export function extractJson(text: string): unknown {
   const trimmed = text.trim();
@@ -47,12 +75,13 @@ export function extractJson(text: string): unknown {
 
 async function generateWithGemini(
   opts: GenerateOptions,
+  model: string,
   correctiveHint: boolean,
 ): Promise<unknown> {
   const { GoogleGenAI } = await import("@google/genai");
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
   const response = await ai.models.generateContent({
-    model: GEMINI_MODEL,
+    model,
     contents: [
       {
         role: "user",
@@ -146,30 +175,41 @@ async function generateWithZai(
 
 /**
  * توليد مخرج JSON + التحقق بمخطط Zod.
- * عند فشل التحليل أو التحقق: إعادة محاولة واحدة بتوجيه إصلاحي (فقط)،
- * ثم رمي خطأ — دون حلقات إعادة تستهلك الحصة.
+ * استراتيجية الصمود: لكل موديل في السلسلة محاولتان (الثانية بتوجيه إصلاحي)،
+ * مع تراجع 2 ثانية عند الأخطاء العابرة (503 ضغط طلب / 429 / مهلة)،
+ * ثم الانتقال للموديل الاحتياطي التالي — دون حلقات تستهلك الحصة.
  */
-export async function generateStructured(opts: GenerateOptions): Promise<unknown> {
+export async function generateStructured(
+  opts: GenerateOptions,
+): Promise<unknown> {
   const provider = activeProviderName();
   if (!provider) {
     throw new Error("AI_NOT_CONFIGURED");
   }
 
+  const models = provider === "gemini" ? geminiModelChain() : ["zai-preview"];
   let lastError: unknown = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const raw =
-        provider === "gemini"
-          ? await generateWithGemini(opts, attempt > 0)
-          : await generateWithZai(opts, attempt > 0);
-      const parsed = opts.zodSchema.parse(raw);
-      return parsed;
-    } catch (e) {
-      lastError = e;
-      if (e instanceof z.ZodError) continue; // إعادة محاولة واحدة بتوجيه إصلاحي
-      if ((e as Error).message === "INVALID_JSON") continue;
-      if ((e as Error).message === "EMPTY_RESPONSE") continue;
-      throw e; // أخطاء الشبكة/الحصة لا تُعاد
+
+  for (const model of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const raw =
+          provider === "gemini"
+            ? await generateWithGemini(opts, model, attempt > 0)
+            : await generateWithZai(opts, attempt > 0);
+        const parsed = opts.zodSchema.parse(raw);
+        return parsed;
+      } catch (e) {
+        lastError = e;
+        const msg = String((e as Error)?.message ?? "");
+        if (e instanceof z.ZodError) continue; // إعادة محاولة واحدة بتوجيه إصلاحي
+        if (msg === "INVALID_JSON" || msg === "EMPTY_RESPONSE") continue;
+        if (isTransientGeminiError(msg)) {
+          if (attempt === 0) await sleep(2000);
+          continue; // محاولة ثانية ثم موديل تالٍ
+        }
+        break; // خطأ غير عابر في هذا الموديل — جرّب الموديل التالي
+      }
     }
   }
   throw lastError instanceof Error ? lastError : new Error("AI_GENERATION_FAILED");

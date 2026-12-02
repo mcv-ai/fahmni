@@ -33,6 +33,9 @@ import { FLASHCARD_COUNT } from "@/lib/config";
  * ملاحظة أمنية: لا تُرسل مفاتيح أو بيانات حساب للنموذج، ولا نسجل محتوى الدروس.
  */
 
+// توليد JSON المهيكل قد يستغرق حتى ~40 ثانية مع سلسلة الاحتياط
+export const maxDuration = 60;
+
 const opSchemas = {
   explain: z.object({
     lessonId: z.string().uuid(),
