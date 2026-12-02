@@ -55,6 +55,7 @@ server.log
 # Fahhemny AI — local artifacts
 /db/
 /upload/
+/download/
 .zscripts/
 scripts/
 agent-*.json

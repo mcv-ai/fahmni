@@ -4,6 +4,30 @@
 
 ---
 
+## 0) حالة الإعداد الحالية (محدَّثة — 2026-12-03)
+
+| المكوّن | الحالة |
+|---|---|
+| كود التطبيق | ✅ كامل ومختبر (E2E 16/16 + بناء إنتاجي ناجح) |
+| Supabase | ✅ **مفعّل بالكامل** — مشروع `fmslfaapjtjgylrdxdtr` (eu-west-1): الترحيلان منفذان، RLS مُختبر بين مستخدمين، `mailer_autoconfirm=true` (تسجيل فوري)، `site_url=https://fahhemny-ai.vercel.app` |
+| Gemini | ✅ المفتاح مضبوط محليًا + الموديل `gemini-3.8-flash` (البديل الرسمي الحالي). ملاحظة: بيئة المعاينة الداخلية محجوبة جغرافيًا عن Google — يعمل من مناطق Vercel تلقائيًا |
+| GitHub | ⏳ يحتاج إنشاء مستودع `fahhemny-ai` يدويًا من الويب (صلاحية الإنشاء غير متاحة لأداة الربط) — بعدها يدفع الوكيل الكود كاملًا |
+| Vercel | ⏳ استيراد المستودع + 5 متغيرات بيئة من اللوحة (القيم بالأسفل) |
+
+**قيم متغيرات البيئة المطلوبة في Vercel** (فقط هذه — القيم موجودة أيضًا في
+`.env.local` ببيئة الوكيل؛ مفتاحا Supabase تجدهما في
+Supabase Dashboard → Project Settings → API):
+
+| المتغير | القيمة |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://fmslfaapjtjgylrdxdtr.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | المفتاح Publishable/anon من لوحة Supabase |
+| `GEMINI_API_KEY` | مفتاحك من Google AI Studio |
+| `GEMINI_MODEL` | `gemini-3.8-flash` (اختياري — الافتراضي) |
+| `AI_DAILY_LIMIT` | `10` (اختياري — الافتراضي) |
+
+> **لا تضبط `DEMO_MODE` في Vercel إطلاقًا.**
+
 ## 1) تجهيز المستودع
 
 ملفات المشروع جاهزة للنسخ. الالتزامات الأساسية:
@@ -31,8 +55,8 @@ git push -u origin main
 ## 2) الاستيراد في Vercel
 
 1. <https://vercel.com/new> → **Import Git Repository** → اختر `fahhemny-ai`.
-2. Framework: يُكتشف تلقائيًا (Next.js). لا تغيّر إعدادات البناء.
-3. **Environment Variables** — أضِف:
+2. Framework: يُكتشف تلقائيًا (Next.js — سيستخدم `bun install` تلقائيًا لوجود `bun.lock`). لا تغيّر إعدادات البناء.
+3. **Environment Variables** — أضِف القيم الخمس من القسم 0 أعلاه:
 
 | المتغير | البيئة | ملاحظة |
 |---|---|---|
@@ -48,17 +72,21 @@ git push -u origin main
 
 4. **Deploy** — ثم افتح رابط Preview وتحقق (القسم 4).
 
-## 3) ربط Supabase بالنطاق الإنتاجي
+## 3) ربط Supabase بالنطاق الإنتاجي (مُعدّ مسبقًا جزئيًا)
 
-في **Supabase → Authentication → URL Configuration → Redirect URLs** أضف:
+`site_url` مضبوط بالفعل على `https://fahhemny-ai.vercel.app`. إن غيّرت اسم
+المشروع في Vercel أو استخدمت نطاقًا مخصصًا، حدّثه من
+Supabase → Authentication → URL Configuration، وأضِف في **Redirect URLs**:
 
 ```
 https://<your-production-domain>/auth/callback
-https://<preview-urls>…/auth/callback
+https://*.vercel.app/auth/callback
 http://localhost:3000/auth/callback
 ```
 
-وأيضًا **Site URL** = رابط الإنتاج.
+> حتى بدون إضافة Redirect URLs، استعادة كلمة المرور تعمل: التطبيق يعترض
+> أي رابط استعادة يسقط على جذر الموقع (`?code=`) في `proxy.ts` ويوجّهه
+> تلقائيًا إلى `/reset-password`.
 
 ## 4) اختبارات ما بعد النشر (إلزامية قبل إعلان النجاح)
 
@@ -66,15 +94,14 @@ http://localhost:3000/auth/callback
 |---|---|---|
 | 1 | فتح `/` | صفحة عربية RTL سليمة |
 | 2 | `GET /api` | `{"ok":true,"mode":"supabase","aiProvider":"gemini"}` |
-| 3 | تسجيل حساب جديد | وصول بريد التأكيد (إن كان مفعّلًا) |
-| 4 | فتح رابط التأكيد | دخول إلى `/dashboard` ثم الترحيب |
-| 5 | إضافة درس وحفظه | ظهوره في القائمة |
-| 6 | «اشرح الدرس» | مخرج JSON منظّم يعرض في تبويب الشرح |
-| 7 | توليد اختبار وحله | نتيجة + مراجعة أخطاء بتفسير |
-| 8 | تسجيل الخروج → فتح `/dashboard` | إعادة توجيه إلى `/login` |
-| 9 | حساب ثانٍ يفتح رابط درس الحساب الأول | 404 |
-| 10 | صفحة الثقافة العامة | جولة أسئلة تعمل (احترم مهلة 5 ثوانٍ) |
-| 11 | فحص مصدر صفحة الاختبار (View Source) | لا وجود لـ `correct_answer` |
+| 3 | تسجيل حساب جديد | دخول مباشر إلى `/dashboard` (التسجيل فوري — autoconfirm مفعّل) ثم صفحة الترحيب |
+| 4 | إضافة درس وحفظه | ظهوره في القائمة |
+| 5 | «اشرح الدرس» | مخرج JSON منظّم يعرض في تبويب الشرح |
+| 6 | توليد اختبار وحله | نتيجة + مراجعة أخطاء بتفسير |
+| 7 | تسجيل الخروج → فتح `/dashboard` | إعادة توجيه إلى `/login` |
+| 8 | حساب ثانٍ يفتح رابط درس الحساب الأول | 404 |
+| 9 | صفحة الثقافة العامة | جولة أسئلة تعمل (احترم مهلة 5 ثوانٍ) |
+| 10 | فحص مصدر صفحة الاختبار (View Source) | لا وجود لـ `correct_answer` |
 
 ## 5) نطاق مخصص (اختياري)
 
