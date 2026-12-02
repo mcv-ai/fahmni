@@ -55,9 +55,8 @@ git push -u origin main
 ## 2) الاستيراد في Vercel
 
 1. <https://vercel.com/new> → **Import Git Repository** → اختر `fahhemny-ai`.
-2. Framework: يُكتشف تلقائيًا (Next.js — يُثبّت الاعتماديات بـ `npm install` لأن
-   المستودع لا يتضمن ملف قفل؛ الإصدارات ضمن النطاقات المحددة في `package.json`).
-   لا تغيّر إعدادات البناء.
+2. Framework: يُكتشف تلقائيًا (Next.js — سيستخدم `bun install` تلقائيًا لوجود
+   `bun.lock` المرفق، فيثبّت نفس الإصدارات المختبَرة بالضبط). لا تغيّر إعدادات البناء.
 3. **Environment Variables** — أضِف القيم الخمس من القسم 0 أعلاه:
 
 | المتغير | البيئة | ملاحظة |
