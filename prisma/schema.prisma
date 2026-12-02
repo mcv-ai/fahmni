@@ -1,0 +1,153 @@
+// فهّمني AI — مخطط قاعدة البيانات المحلية لوضع المعاينة (demo) داخل بيئة Z.ai فقط.
+// في الإنتاج تُستخدم Supabase PostgreSQL مع سياسات RLS (انظر supabase/migrations/).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model DemoUser {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  passwordHash  String
+  displayName   String?
+  educationStage String?
+  gradeLevel    String?
+  favoriteSubjects String?
+  isAdmin       Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  lessons       DemoLesson[]
+  studyOutputs  DemoStudyOutput[]
+  flashcards    DemoFlashcard[]
+  quizzes       DemoQuiz[]
+  attempts      DemoQuizAttempt[]
+  aiUsage       DemoAiUsage[]
+}
+
+model DemoLesson {
+  id          String   @id @default(uuid())
+  userId      String
+  title       String
+  subject     String?
+  gradeLevel  String?
+  content     String
+  sourceType  String   @default("pasted_text")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user          DemoUser         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  studyOutputs  DemoStudyOutput[]
+  flashcards    DemoFlashcard[]
+  quizzes       DemoQuiz[]
+
+  @@index([userId, createdAt])
+}
+
+model DemoStudyOutput {
+  id         String   @id @default(uuid())
+  userId     String
+  lessonId   String
+  outputType String
+  content    String // JSON
+  modelId    String?
+  createdAt  DateTime @default(now())
+
+  user   DemoUser   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson DemoLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([userId, lessonId])
+}
+
+model DemoFlashcard {
+  id           String   @id @default(uuid())
+  userId       String
+  lessonId     String
+  question     String
+  answer       String
+  position     Int      @default(0)
+  reviewStatus String   @default("new")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user   DemoUser   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson DemoLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([userId, lessonId, position])
+}
+
+model DemoQuiz {
+  id             String   @id @default(uuid())
+  userId         String
+  lessonId       String?
+  title          String
+  difficulty     String?
+  questionCount  Int
+  createdAt      DateTime @default(now())
+
+  user      DemoUser           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson    DemoLesson?        @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  questions DemoQuizQuestion[]
+  attempts  DemoQuizAttempt[]
+
+  @@index([userId, createdAt])
+}
+
+model DemoQuizQuestion {
+  id                String  @id @default(uuid())
+  quizId            String
+  questionText      String
+  choices           String // JSON array
+  correctAnswerIndex Int
+  explanation       String?
+  sourceExcerpt     String?
+  position          Int     @default(0)
+
+  quiz     DemoQuiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers  DemoQuizAnswer[]
+
+  @@index([quizId, position])
+}
+
+model DemoQuizAttempt {
+  id              String   @id @default(uuid())
+  userId          String
+  quizId          String
+  score           Int
+  totalQuestions  Int
+  completedAt     DateTime @default(now())
+
+  user     DemoUser          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz     DemoQuiz          @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers  DemoQuizAnswer[]
+
+  @@index([userId, completedAt])
+}
+
+model DemoQuizAnswer {
+  id                  String  @id @default(uuid())
+  attemptId           String
+  questionId          String
+  selectedAnswerIndex Int
+  isCorrect           Boolean
+
+  attempt  DemoQuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question DemoQuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId])
+}
+
+model DemoAiUsage {
+  userId    String
+  usageDate String // YYYY-MM-DD
+  count     Int     @default(0)
+
+  user DemoUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, usageDate])
+}
