@@ -240,6 +240,11 @@ ${lesson.content.slice(0, AI_LIMITS.maxInputChars)}
     output = await generateStructured({ system, user: userPrompt, zodSchema });
   } catch (e) {
     const msg = (e as Error).message;
+    // تسجيل تشخيصي على السيرفر فقط — لا يظهر للعميل
+    console.error(
+      `[ai:${op}] generation failed | region=${process.env.VERCEL_REGION ?? "?"} | model=${activeModelId()} | error=${msg}`,
+      (e as Error)?.stack?.split("\n").slice(0, 4).join(" | "),
+    );
     if (msg === "AI_NOT_CONFIGURED") {
       return NextResponse.json(
         {
