@@ -3,6 +3,7 @@ import { FlaskConical } from "lucide-react";
 import { Logo } from "@/components/shared/brand";
 import { SidebarNav, BottomNav } from "@/components/layout/dashboard-nav";
 import { LogoutButton } from "@/components/layout/logout-button";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { isDemoMode } from "@/lib/config";
 
 /**
@@ -53,14 +54,17 @@ export function DashboardShell({
               </div>
             )}
           </div>
-          <div className="space-y-3 border-t border-border pt-4">
+          <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
             <div className="px-2">
               <p className="truncate text-sm font-semibold text-foreground">{displayName}</p>
               <p className="truncate font-latin text-xs text-muted-foreground" dir="ltr">
                 {email}
               </p>
             </div>
-            <LogoutButton />
+            <div className="flex items-center gap-1">
+              <ThemeToggle />
+              <LogoutButton />
+            </div>
           </div>
         </aside>
 
@@ -69,10 +73,11 @@ export function DashboardShell({
           {/* ترويسة الموبايل */}
           <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur md:hidden">
             <Logo compact href="/dashboard" />
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               <span className="max-w-[120px] truncate text-sm font-semibold text-foreground">
                 {displayName}
               </span>
+              <ThemeToggle />
             </div>
           </header>
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 md:px-8 md:pb-12">

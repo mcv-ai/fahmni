@@ -57,71 +57,87 @@
 
 :root {
   --radius: 0.75rem;
+  color-scheme: light;
 
-  /* ===== فهّمني AI brand palette ===== */
-  --brand: #243b80;          /* Primary navy */
-  --brand-blue: #3b82f6;     /* Primary blue */
-  --brand-teal: #14b8a6;     /* Teal success/accent */
-  --brand-amber: #f59e0b;    /* Warning */
+  /* ===== فهّمني AI — لون العلامة: #7AE2FF (سماوي فاتح) ===== */
+  --brand: #7ae2ff;         /* لون العلامة الأساسي */
+  --brand-blue: #7ae2ff;
+  --brand-deep: #0a6fb0;    /* النسخة العميقة للنصوص (تباين AA) */
+  --brand-teal: #14b8a6;    /* Teal success/accent */
+  --brand-amber: #f59e0b;   /* Warning */
 
-  --background: #f7f8fc;
-  --foreground: #111827;
+  --background: #f4fafe;
+  --foreground: #0d1d28;
   --card: #ffffff;
-  --card-foreground: #111827;
+  --card-foreground: #0d1d28;
   --popover: #ffffff;
-  --popover-foreground: #111827;
-  --primary: #243b80;
-  --primary-foreground: #ffffff;
-  --secondary: #eef1f8;
-  --secondary-foreground: #243b80;
-  --muted: #f1f3f9;
-  --muted-foreground: #667085;
-  --accent: #e8f0fd;
-  --accent-foreground: #1e4fbb;
+  --popover-foreground: #0d1d28;
+  --primary: #7ae2ff;
+  --primary-foreground: #05263d;
+  --secondary: #e3f3fd;
+  --secondary-foreground: #07577f;
+  --muted: #edf5fb;
+  --muted-foreground: #5a7484;
+  --accent: #ddf0fd;
+  --accent-foreground: #0a6fb0;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
   --success: #14b8a6;
   --success-foreground: #ffffff;
   --warning: #f59e0b;
   --warning-foreground: #ffffff;
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #3b82f6;
-  --chart-1: #243b80;
-  --chart-2: #3b82f6;
-  --chart-3: #14b8a6;
+  --border: #dce9f2;
+  --input: #dce9f2;
+  --ring: #7ae2ff;
+  --chart-1: #7ae2ff;
+  --chart-2: #2196f3;
+  --chart-3: #0a6fb0;
   --chart-4: #f59e0b;
-  --chart-5: #8b95b8;
+  --chart-5: #14b8a6;
   --sidebar: #ffffff;
-  --sidebar-foreground: #111827;
-  --sidebar-primary: #243b80;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef1f8;
-  --sidebar-accent-foreground: #243b80;
-  --sidebar-border: #e5e7eb;
-  --sidebar-ring: #3b82f6;
+  --sidebar-foreground: #0d1d28;
+  --sidebar-primary: #7ae2ff;
+  --sidebar-primary-foreground: #05263d;
+  --sidebar-accent: #e3f3fd;
+  --sidebar-accent-foreground: #07577f;
+  --sidebar-border: #dce9f2;
+  --sidebar-ring: #7ae2ff;
+  /* لون النص الأساسي القابل للقراءة (يستخدمه .text-primary) */
+  --brand-text: #0a6fb0;
 }
 
 .dark {
-  --background: #0f1420;
-  --foreground: #e7eaf3;
-  --card: #171d2e;
-  --card-foreground: #e7eaf3;
-  --popover: #171d2e;
-  --popover-foreground: #e7eaf3;
-  --primary: #7c9bff;
-  --primary-foreground: #0f1420;
-  --secondary: #232b41;
-  --secondary-foreground: #e7eaf3;
-  --muted: #232b41;
-  --muted-foreground: #9aa3b8;
-  --accent: #232b41;
-  --accent-foreground: #e7eaf3;
+  color-scheme: dark;
+
+  --background: #0a1520;
+  --foreground: #e3f0f9;
+  --card: #101e2b;
+  --card-foreground: #e3f0f9;
+  --popover: #101e2b;
+  --popover-foreground: #e3f0f9;
+  --primary: #7ae2ff;
+  --primary-foreground: #04263c;
+  --secondary: #18293a;
+  --secondary-foreground: #cbe9fa;
+  --muted: #152534;
+  --muted-foreground: #8ca9be;
+  --accent: #1a3a50;
+  --accent-foreground: #bce8ff;
   --destructive: #f87171;
   --destructive-foreground: #0f1420;
-  --border: #2a3147;
-  --input: #2a3147;
-  --ring: #3b82f6;
+  --border: #234054;
+  --input: #234054;
+  --ring: #7ae2ff;
+  --sidebar: #101e2b;
+  --sidebar-foreground: #e3f0f9;
+  --sidebar-primary: #7ae2ff;
+  --sidebar-primary-foreground: #04263c;
+  --sidebar-accent: #18293a;
+  --sidebar-accent-foreground: #cbe9fa;
+  --sidebar-border: #234054;
+  --sidebar-ring: #7ae2ff;
+  /* لون نص العلامة في الوضع الداكن — سماوي فاتح مقروء */
+  --brand-text: #a3e4ff;
 }
 
 @layer base {
@@ -149,18 +165,36 @@
     /* نصوص لاتينية (أسماء تقنية/إيميلات) — نفس خط IBM Plex Sans Arabic */
     font-family: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
   }
+  /*
+   * لون العلامة #7AE2FF فاتح جدًا كنص على خلفيات فاتحة —
+   * كل «نص primary» يستخدم النسخة العميقة المقروءة (--brand-text)
+   * بينما bg-primary/border-primary/زخارف تظل بلون العلامة الفاتح.
+   * (لا يمس text-primary-foreground — اسم كلاس مختلف)
+   */
+  .text-primary {
+    color: var(--brand-text);
+  }
+  /* أيقونات/نصوص بلون العلامة الأزرق — النسخة العميقة للتباين */
+  .text-brand-blue {
+    color: var(--brand-text);
+  }
   /* Subtle grid pattern for hero sections */
   .bg-grid {
     background-image:
-      linear-gradient(to left, rgba(36, 59, 128, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(36, 59, 128, 0.05) 1px, transparent 1px);
+      linear-gradient(to left, rgba(10, 111, 176, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(10, 111, 176, 0.07) 1px, transparent 1px);
     background-size: 2.5rem 2.5rem;
+  }
+  .dark .bg-grid {
+    background-image:
+      linear-gradient(to left, rgba(122, 226, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(122, 226, 255, 0.05) 1px, transparent 1px);
   }
   .card-hover {
     transition: box-shadow 0.2s ease, transform 0.2s ease;
   }
   .card-hover:hover {
-    box-shadow: 0 10px 30px -12px rgba(36, 59, 128, 0.18);
+    box-shadow: 0 10px 30px -12px rgba(10, 111, 176, 0.22);
     transform: translateY(-2px);
   }
   .prose-lesson {
@@ -175,11 +209,17 @@
   height: 6px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #c7cde0;
+  background: #a9cfe4;
   border-radius: 999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #a8b1cd;
+  background: #7fb8d8;
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #2c476c;
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #3a5a84;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;

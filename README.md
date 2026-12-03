@@ -46,7 +46,7 @@
 ## الحزمة التقنية
 
 - **Next.js 16 (App Router) + React 19 + TypeScript strict**
-- **Tailwind CSS 4 + shadcn/ui** (ثيم مخصص بألوان العلامة)
+- **Tailwind CSS 4 + shadcn/ui** (ثيم مخصص بلون العلامة `#7AE2FF` + وضع داكن كامل بتبديل فوري)
 - **Supabase** — PostgreSQL + Auth (عبر `@supabase/ssr` بنمط الكوكيز الرسمي الحالي) + Storage اختياري
 - **Gemini API** عبر `@google/genai` — **من السيرفر فقط** بمخرجات JSON منظمة (responseSchema) مع تحقق Zod
 - **Zod 4** للتحقق من كل مدخلات الـ API ومخرجات النموذج

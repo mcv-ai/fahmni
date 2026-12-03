@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 
 /**
  * الخط الموحد للموقع: IBM Plex Sans Arabic
@@ -35,7 +36,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#243B80",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#7AE2FF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A1520" },
+  ],
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -49,8 +53,10 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body className={`${plexArabic.variable} antialiased bg-background text-foreground`}>
-        {children}
-        <Toaster />
+        <ThemeProvider>
+          {children}
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

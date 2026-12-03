@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/shared/brand";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export function MarketingHeader() {
   return (
@@ -13,6 +14,7 @@ export function MarketingHeader() {
           <a href="/#faq" className="transition-colors hover:text-foreground">أسئلة شائعة</a>
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
             <Link href="/login">تسجيل الدخول</Link>
           </Button>

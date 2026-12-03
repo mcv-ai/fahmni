@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/shared/brand";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 /** قالب مركزي لصفحات المصادقة */
 export function AuthShell({
@@ -15,6 +16,10 @@ export function AuthShell({
 }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-grid px-4 py-10">
+      {/* زر تبديل الوضع — زاوية علوية */}
+      <div className="fixed top-4 end-4 z-10">
+        <ThemeToggle className="bg-card/80 backdrop-blur" />
+      </div>
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center">
           <Logo />

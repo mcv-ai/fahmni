@@ -1,31 +1,25 @@
 import Link from "next/link";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-/** شعار فهّمني AI — علامة SVG + اسم */
+/**
+ * شعار فهّمني AI — تصميم الاستوديو الرسمي:
+ * قوس دائري يعلوه مخ بأسلوب الدوائر الكهربية فوق كتاب مفتوح،
+ * بتدرّج أزرق سماوي (#7AE2FF) على خلفية شفافة يعمل في الوضعين الفاتح والداكن.
+ */
 export function LogoMark({ className, size = 36 }: { className?: string; size?: number }) {
+  // أبعاد المارك: 512×384 (نسبة 4:3)
+  const width = Math.round(size * (512 / 384));
   return (
-    <svg
-      width={size}
+    <Image
+      src="/logo-mark.png"
+      alt=""
+      width={width}
       height={size}
-      viewBox="0 0 64 64"
-      xmlns="http://www.w3.org/2000/svg"
-      className={cn("shrink-0", className)}
+      priority={size >= 30}
+      className={cn("shrink-0 select-none", className)}
       aria-hidden="true"
-    >
-      <rect x="2" y="2" width="60" height="60" rx="14" fill="#243B80" />
-      <text
-        x="30"
-        y="43"
-        textAnchor="middle"
-        fontFamily="'IBM Plex Sans Arabic',system-ui,sans-serif"
-        fontSize="30"
-        fontWeight="700"
-        fill="#ffffff"
-      >
-        ف
-      </text>
-      <circle cx="47" cy="17" r="5" fill="#14B8A6" />
-    </svg>
+    />
   );
 }
 
