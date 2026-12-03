@@ -50,7 +50,7 @@
 - **Supabase** — PostgreSQL + Auth (عبر `@supabase/ssr` بنمط الكوكيز الرسمي الحالي) + Storage اختياري
 - **Gemini API** عبر `@google/genai` — **من السيرفر فقط** بمخرجات JSON منظمة (responseSchema) مع تحقق Zod
 - **Zod 4** للتحقق من كل مدخلات الـ API ومخرجات النموذج
-- خطوط: IBM Plex Sans Arabic (رئيسي) / Cairo (احتياطي) / Inter (لاتيني)
+- خط: **IBM Plex Sans Arabic** (موحّد لكل الموقع — عربي + لاتيني عبر `next/font` ذاتي الاستضافة)
 - Open Trivia DB لصفحة الثقافة العامة (بلا مفتاح)
 
 ### وضعان للتشغيل
